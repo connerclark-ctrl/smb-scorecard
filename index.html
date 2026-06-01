@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SMB Call Review Scorecard — Overjet</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --bg4: #30363d;
+    --border: #30363d;
+    --border2: #3d444d;
+    --teal: #1dcfad;
+    --teal-dim: rgba(29,207,173,0.12);
+    --teal-dim2: rgba(29,207,173,0.06);
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --red: #f85149;
+    --red-dim: rgba(248,81,73,0.12);
+    --amber: #e3b341;
+    --amber-dim: rgba(227,179,65,0.12);
+    --blue: #58a6ff;
+    --blue-dim: rgba(88,166,255,0.1);
+    --green: #3fb950;
+    --green-dim: rgba(63,185,80,0.1);
+    --ex: #3fb950;
+    --ex-bg: rgba(63,185,80,0.08);
+    --good: #58a6ff;
+    --good-bg: rgba(88,166,255,0.08);
+    --ni: #e3b341;
+    --ni-bg: rgba(227,179,65,0.08);
+    --poor: #f0883e;
+    --poor-bg: rgba(240,136,62,0.08);
+    --crit: #f85149;
+    --crit-bg: rgba(248,81,73,0.08);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+  }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--teal);
+    background: var(--teal-dim);
+    border: 1px solid rgba(29,207,173,0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 5rem;
+  }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 2rem;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  /* ── META FIELDS ── */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .meta-full { grid-column: 1 / -1; }
+  .field-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  input[type=text], textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input[type=text]:focus, textarea:focus, select:focus {
+    border-color: var(--teal);
+    background: var(--bg2);
+  }
+  textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+
+  /* ── TOGGLES ── */
+  .toggles-row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-label input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  /* ── SUMMARY BAR ── */
+  .summary-bar {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .overall-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text3);
+    letter-spacing: -0.03em;
+    min-width: 70px;
+  }
+  .summary-right { flex: 1; }
+  .summary-status {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+  .mini-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mini-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    color: var(--text3);
+  }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .section-card:focus-within { border-color: var(--border2); }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    gap: 1rem;
+  }
+  .section-header:hover { background: rgba(255,255,255,0.02); }
+  .section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .section-emoji { font-size: 16px; flex-shrink: 0; }
+  .section-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+  }
+  .tag-cap { color: var(--amber); border-color: rgba(227,179,65,0.3); background: var(--amber-dim); }
+  .tag-bump { color: var(--blue); border-color: rgba(88,166,255,0.3); background: var(--blue-dim); }
+  .tag-auto { color: var(--green); border-color: rgba(63,185,80,0.3); background: var(--green-dim); }
+  .section-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .section-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text3);
+    min-width: 28px;
+    text-align: right;
+  }
+  .chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── SECTION BODY ── */
+  .section-body {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .section-body.open { display: block; }
+
+  /* ── ANCHOR TABLE ── */
+  .anchor-table {
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 1rem 0 1rem;
+  }
+  .anchor-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .anchor-row:last-child { border-bottom: none; }
+  .anchor-band {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+  .anchor-nums {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .anchor-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 3px;
+    opacity: 0.75;
+  }
+  .anchor-desc {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.55;
+    display: flex;
+    align-items: center;
+  }
+  .band-ex { background: var(--ex-bg); color: var(--ex); }
+  .band-good { background: var(--good-bg); color: var(--good); }
+  .band-ni { background: var(--ni-bg); color: var(--ni); }
+  .band-poor { background: var(--poor-bg); color: var(--poor); }
+  .band-crit { background: var(--crit-bg); color: var(--crit); }
+
+  /* ── HARD RULES ── */
+  .hard-rule {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--red);
+    background: var(--red-dim);
+    border: 1px solid rgba(248,81,73,0.2);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    line-height: 1.45;
+  }
+  .hard-rule-icon { flex-shrink: 0; margin-top: 1px; }
+  .bump-notice {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--blue);
+    background: var(--blue-dim);
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    line-height: 1.45;
+  }
+
+  /* ── SLIDER ── */
+  .slider-wrap { margin-bottom: 6px; }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg4);
+    outline: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--teal);
+    cursor: pointer;
+    border: 2px solid var(--bg2);
+    transition: transform 0.1s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--teal);
+    cursor: pointer;
+    border: 2px solid var(--bg2);
+  }
+  .slider-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: right;
+    color: var(--text3);
+  }
+  .scale-hint {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    margin-bottom: 1rem;
+  }
+
+  /* ── NA ROW ── */
+  .na-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+  .na-row input[type=checkbox] {
+    width: 14px; height: 14px;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+
+  /* ── NOTES LABEL ── */
+  .notes-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 5px;
+  }
+
+  /* ── BOTTOM FIELDS ── */
+  .bottom-section { margin-bottom: 1rem; }
+  .bottom-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .bottom-section-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── BUTTONS ── */
+  .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.5rem; }
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .btn-primary {
+    background: var(--teal);
+    color: #0d1117;
+    border-color: var(--teal);
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: #25e8c2; border-color: #25e8c2; color: #0d1117; }
+  .btn-danger { color: var(--text3); }
+  .btn-danger:hover { color: var(--red); border-color: rgba(248,81,73,0.4); }
+
+  /* ── OUTPUT ── */
+  .output-wrap { margin-top: 1.25rem; display: none; }
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .output-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .output-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    white-space: pre-wrap;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+
+  /* ── NO SHOW BANNER ── */
+  .noshow-banner {
+    background: var(--red-dim);
+    border: 1px solid rgba(248,81,73,0.3);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-group-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 8px;
+    margin-top: 1.5rem;
+  }
+
+  /* ── COPY FLASH ── */
+  .copy-flash {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.3s;
+    align-self: center;
+  }
+  .copy-flash.show { opacity: 1; }
+
+  /* ── SCROLL TO TOP ── */
+  .scroll-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 38px;
+    height: 38px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  .scroll-top.visible { opacity: 1; }
+  .scroll-top:hover { background: var(--bg4); }
+
+  @media (max-width: 600px) {
+    .container { padding: 1.5rem 1rem 4rem; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .anchor-row { grid-template-columns: 64px 1fr; }
+    .site-header { padding: 0 1rem; }
+  }
+
+  @media print {
+    .site-header, .action-bar, .scroll-top { display: none; }
+    .output-wrap { display: block !important; }
+    .section-body { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Overjet
+  </div>
+  <div class="header-badge">SMB Call Review</div>
+</header>
+
+<main class="container">
+  <h1 class="page-title">SMB call review scorecard</h1>
+  <p class="page-sub">SPICED rubric · 8 sections · 1–10 each · Generates Slack-ready scorecard</p>
+
+  <!-- HEADER FIELDS -->
+  <div class="card">
+    <div class="meta-grid">
+      <div>
+        <label class="field-label" for="rep">Rep name</label>
+        <input type="text" id="rep" placeholder="e.g. Jordan Patel" />
+      </div>
+      <div>
+        <label class="field-label" for="practice">Practice name</label>
+        <input type="text" id="practice" placeholder="e.g. Sunrise Family Dental" />
+      </div>
+      <div>
+        <label class="field-label" for="calldate">Call date</label>
+        <input type="text" id="calldate" placeholder="e.g. Jun 1, 2026" />
+      </div>
+      <div>
+        <label class="field-label" for="calltype">Call type</label>
+        <input type="text" id="calltype" placeholder="e.g. Vision AI demo, upsell, intro" />
+      </div>
+      <div class="meta-full">
+        <label class="field-label" for="pivotal">Pivotal moment</label>
+        <textarea id="pivotal" placeholder="What happened + why it mattered to the deal (1–2 sentences)"></textarea>
+      </div>
+      <div class="meta-full">
+        <label class="field-label" for="competition">Competition</label>
+        <textarea id="competition" placeholder="Competitor mentioned + how rep handled it. If none, leave blank." style="min-height:44px;"></textarea>
+      </div>
+    </div>
+
+    <div class="toggles-row" style="margin-top:4px;margin-bottom:0;">
+      <label class="toggle-label">
+        <input type="checkbox" id="noshow-cb" /> No show
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="commit-cb" /> Commitment bump +2 (prospect verbally committed to moving forward)
+      </label>
+    </div>
+  </div>
+
+  <!-- NO SHOW BANNER -->
+  <div class="noshow-banner" id="noshow-banner">
+    ⚠ No show — scoring disabled. Fill next steps below and generate.
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="overall-score" id="overall-score">—</div>
+    <div class="summary-right">
+      <div class="summary-status" id="summary-status">Score each section below</div>
+      <div class="mini-pills" id="mini-pills"></div>
+    </div>
+  </div>
+
+  <!-- SECTIONS -->
+  <div class="section-group-label">Score each section</div>
+  <div id="sections-wrap"></div>
+
+  <!-- BOTTOM COACHING FIELDS -->
+  <hr class="divider" />
+
+  <div class="bottom-section">
+    <div class="bottom-section-title">Strengths</div>
+    <div class="bottom-section-hint">Specific behaviors with evidence — what did the rep do well?</div>
+    <textarea id="strengths" placeholder="• Strong ROI personalization — tied numbers to this practice's patient volume&#10;• Held pricing confidently when prospect pushed back"></textarea>
+  </div>
+
+  <div class="bottom-section">
+    <div class="bottom-section-title">Improve</div>
+    <div class="bottom-section-hint">Gaps + what to do instead</div>
+    <textarea id="improve" placeholder="• Compatibility check skipped — confirm PMS + imaging in first 5 min every call&#10;• Trial offered before exhausting other options — use as last resort only"></textarea>
+  </div>
+
+  <div class="bottom-section">
+    <div class="bottom-section-title">Next steps</div>
+    <div class="bottom-section-hint">Tied to the lowest-scoring sections — concrete and dated</div>
+    <textarea id="nextsteps" placeholder="• Role play opening 5 min in next 1:1: discovery → compat check → demo&#10;• Pull Pearl competitive battlecard before next DSO-adjacent prospect"></textarea>
+  </div>
+
+  <div class="bottom-section">
+    <div class="bottom-section-title">Risk flags</div>
+    <div class="bottom-section-hint">Top 1–2 deal risks as a short phrase</div>
+    <textarea id="risks" placeholder="e.g. No DM present, pricing objection unresolved, prior AI vendor trauma unaddressed" style="min-height:44px;"></textarea>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="generate()">Generate scorecard</button>
+    <button class="btn" onclick="copyOutput()" id="copy-btn">Copy to clipboard</button>
+    <span class="copy-flash" id="copy-flash">Copied!</span>
+    <button class="btn btn-danger" onclick="clearAll()" style="margin-left:auto;">Clear form</button>
+  </div>
+
+  <div class="output-wrap" id="output-wrap">
+    <div class="output-header">
+      <div class="output-title">Slack-ready scorecard</div>
+    </div>
+    <div class="output-box" id="output-box"></div>
+  </div>
+
+</main>
+
+<button class="scroll-top" id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 11V3M3 6l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<script>
+const SECTIONS = [
+  {
+    id:'s1', emoji:'🔍', label:'Discovery & compatibility check',
+    tags:[{cls:'tag-cap',txt:'hard cap'}],
+    bump:false,
+    hardRules:[
+      'Hard cap at 6 — cannot score above 6 if compatibility (PMS + imaging system) was not verbally confirmed in the first 5 min. Applies to all non-upsell calls. Counts if rep confirms info already on file OR discovers it fresh on the call.'
+    ],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'3–5 structured discovery questions asked before any demo. Compatibility confirmed verbally in first 5 min. Situation, Pain, and Decision all surfaced using the prospect\'s own words. No assumptions made.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'2–3 solid discovery questions asked. Compatibility confirmed but slightly late, or one SPICED element (Situation/Pain/Decision) was light. Minor gaps that didn\'t hurt the deal.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Compatibility confirmed but discovery felt surface-level — rep assumed pain rather than drawing it out. Or compatibility confirmed late after prompting. Hard cap applies if compatibility missed entirely.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Fewer than 2 discovery questions asked. Jumped into demo quickly. Compatibility not confirmed. Pain assumed, not articulated by prospect. Situation unclear.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'No discovery at all. Demo started immediately. No compatibility check. Rep had no idea what the prospect\'s situation or pain was going into the demo.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s2', emoji:'👂', label:'Customer engagement',
+    tags:[], bump:false, hardRules:[],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'Rep actively adapted the call in real time based on what the prospect said. Picked up on excitement and leaned in. All prospect questions answered directly. Checked in during demo with connecting questions ("Does this connect to what you\'re dealing with?").'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Strong listener overall. Answered questions directly. Checked in at least once. One moment where rep could have leaned in more or adapted but didn\'t derail the call.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Mostly followed a script. Prospect questions answered but sometimes deflected or too brief. Didn\'t check in during demo. Missed cues to adapt. Note: do not penalize if prospect called in by phone with no transcript.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Rep barreled through a script. Prospect questions deflected or partially answered. No real-time adaptation. Engagement felt one-directional throughout the call.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'Rep talked at the prospect. Questions ignored or dismissed. No responsiveness to what prospect said. Prospect clearly disengaged — no attempt to re-engage.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s3', emoji:'🎯', label:'Demo tailoring & solution fit',
+    tags:[], bump:false, hardRules:[],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'Every feature shown mapped directly to pain uncovered in discovery. Rep explicitly used the prospect\'s own words to connect capabilities to their situation. No irrelevant features shown.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Most features tied to prospect pain. Rep made explicit connections at least a few times. One or two features shown that weren\'t perfectly targeted but didn\'t confuse the prospect.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Some relevant features shown but connections to the prospect\'s specific pain weren\'t made explicitly. Rep showed the product more than solved the problem. Prospect may have been unclear why it mattered to them.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Generic demo — largely the same regardless of what the prospect said. Features shown weren\'t clearly tied to any stated pain. Irrelevant modules shown without acknowledgment.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'Demo completely untailored. Showed features that confused or were irrelevant to the buyer. Rep never connected product to the prospect\'s world.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s4', emoji:'💰', label:'ROI communication',
+    tags:[{cls:'tag-cap',txt:'hard cap'},{cls:'tag-bump',txt:'bump eligible'}],
+    bump:true,
+    hardRules:[
+      'Hard cap at 6 — cannot score above 6 if ROI figures were never connected to the live demo or to this prospect\'s real numbers (patient volume, case mix, current revenue gap).'
+    ],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'ROI quantified in real numbers tied to THIS practice — patient volume, case mix, specific revenue gap. Introduced during the live demo, not just on a results slide at the end. Staff outcomes highlighted.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'ROI cited with numbers but not fully personalized to this practice\'s specifics. Introduced reasonably early. One element (staff outcomes or live tie-in) may have been light.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'ROI mentioned but generic ("practices see X% improvement") without tying to this prospect\'s real numbers. Or ROI only appeared on the results slide at the end. Hard cap applies if never live-tied.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'ROI referenced briefly but not quantified. No connection to this practice\'s situation. Prospect left without a clear revenue or time-savings case.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'No ROI communicated at any point. Rep never made a business case. Prospect has no sense of the value of the product.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s5', emoji:'🤝', label:'Trial & pricing negotiation',
+    tags:[{cls:'tag-cap',txt:'hard cap'},{cls:'tag-bump',txt:'bump eligible'}],
+    bump:true,
+    hardRules:[
+      'Max 5 — trial offered in first half of call without any negotiation.',
+      'Max 4 — additional discount beyond bundle given to a prospect who said price wasn\'t a deal breaker.',
+      'Max 4 — discount or fee waived proactively without being asked and without a "no" first.',
+      'Note: standard bundle discounts and partner pricing are NOT concessions — do not penalize.'
+    ],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'Quoted bundle price confidently and held it. Trial only surfaced as a last resort after exhausting other options — and if offered, it was structured (success criteria, timeline, next step). Any concession came with a give-to-get ask.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Held pricing with confidence. Minor softness — e.g. trial raised slightly early but with some negotiation first, or gave a small concession without fully completing the give-to-get. Hard rules not triggered.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Trial offered before exhausting other options, or a discount given without a confirmed business reason. Concessions made without asking for anything in return. Check whether hard caps apply.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Pricing caved quickly. Trial offered as a default first move. Discounts given without any pushback or give-to-get. Rep didn\'t hold value or attempt to resell before conceding.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'Rep gave away pricing, trial, or fees immediately and proactively — before any pushback. No structure to any concession. Actively devalued the product in the prospect\'s eyes.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s6', emoji:'🛡', label:'Objection handling',
+    tags:[{cls:'tag-bump',txt:'bump eligible'}],
+    bump:true, hardRules:[],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'All objections addressed directly. Rep resold value before conceding anything. Competitive differences highlighted clearly if a competitor was mentioned. Proactively surfaced likely objections before the prospect raised them.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Objections addressed. Value resold in most cases. Competitor handled with data or differentiation. One objection may have been resolved too quickly without fully reselling first.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Objections acknowledged but not fully resolved. Rep moved on before ensuring the prospect was satisfied. Competitor mentioned but not clearly differentiated. No proactive objection surfacing.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Objections deflected or minimized. Rep conceded too quickly without reselling. Competitor mentioned and rep had no strong response. Objections left lingering at end of call.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'Objections ignored or made worse. Rep agreed with the prospect\'s concerns. No competitive response. Objections actively damaged the deal.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s7', emoji:'✅', label:'Next steps & close',
+    tags:[{cls:'tag-cap',txt:'hard cap'},{cls:'tag-bump',txt:'bump eligible'}],
+    bump:true,
+    hardRules:[
+      '"I\'ll send you some information" is not a next step. Cannot score above 5 without a concrete, dated next action with a named owner.'
+    ],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'Direct close ask made. If not closed: specific next step set with date, time, and owner. Cell number asked for. Rep probed for objections unseen DMs might raise. Follow-up includes missing decision makers.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Solid close attempt or concrete next step set. Most close behaviors present — may have missed cell number ask or DM probe, but deal is clearly moving forward with a clear owner and date.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Next step set but vague — no specific date/time, or owner unclear. Close ask indirect or soft. Cell number not asked. DM situation not addressed. Hard rule applies if only "sending info."'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'No direct close attempt. Next step vague or implied. No cell number. No DM probe. "Follow up next week" without any specificity or clear ownership.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'No close. No next step. Rep ended the call with no clear path forward. Deal effectively stalled with no re-engagement plan.'}
+    ],
+    naLabel:null
+  },
+  {
+    id:'s8', emoji:'🔗', label:'Multi-SKU exploration',
+    tags:[{cls:'tag-auto',txt:'auto-10 eligible'}],
+    bump:false,
+    hardRules:[
+      'Auto-10 if no multi-SKU opportunity existed on this call — check the box below.',
+      'Auto-10 if customer openly engaged with multiple Overjet products.'
+    ],
+    anchors:[
+      {band:'band-ex',   nums:'9–10', label:'Excellent',     desc:'Identified and explored openings for additional Overjet products (Vision AI, RCM, Voice, IRIS). Cross-sell tied to additional pains uncovered during the call — not a feature dump. Prospect engaged.'},
+      {band:'band-good', nums:'7–8',  label:'Good',          desc:'Multi-SKU mentioned and connected to a pain. Prospect was receptive. Rep could have gone deeper but planted a seed effectively and got a positive signal.'},
+      {band:'band-ni',   nums:'5–6',  label:'Needs work',    desc:'Multi-SKU mentioned briefly but not tied to a specific additional pain. Felt like a feature dump or afterthought at end of call. No meaningful prospect engagement on the topic.'},
+      {band:'band-poor', nums:'3–4',  label:'Poor',          desc:'Clear opportunity for multi-SKU existed (e.g. prospect mentioned billing issues, X-ray workflow, staff time) but rep didn\'t identify or explore it.'},
+      {band:'band-crit', nums:'1–2',  label:'Critical miss', desc:'Significant multi-SKU signals present and completely ignored. Rep missed an obvious and material expansion opportunity.'}
+    ],
+    naLabel:'No multi-SKU opportunity on this call (auto-10)'
+  }
+];
+
+const SHORT_LABELS = ['Disc','Engage','Tailor','ROI','Price','Obj','Close','Multi'];
+const SLACK_LABELS = ['Discovery','Engagement','Tailoring','ROI','Pricing','Objections','Close','Multi-SKU'];
+
+function scoreColor(v) {
+  if (v === null || v === undefined) return 'var(--text3)';
+  if (v >= 9) return 'var(--ex)';
+  if (v >= 7) return 'var(--good)';
+  if (v >= 5) return 'var(--ni)';
+  if (v >= 3) return 'var(--poor)';
+  return 'var(--crit)';
+}
+
+function buildSections() {
+  const wrap = document.getElementById('sections-wrap');
+  SECTIONS.forEach(sec => {
+    const div = document.createElement('div');
+    div.className = 'section-card';
+    div.id = 'card-' + sec.id;
+
+    const tagsHTML = sec.tags.map(t => `<span class="tag ${t.cls}">${t.txt}</span>`).join('');
+    const hardHTML = (sec.hardRules||[]).map(r =>
+      `<div class="hard-rule"><svg class="hard-rule-icon" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L11 10H1L6 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 5v2.5M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>${r}</div>`
+    ).join('');
+    const bumpHTML = sec.bump
+      ? `<div class="bump-notice" id="bump-${sec.id}">↑ Commitment bump active — consider +1 or +2 to this section if it contributed to the close outcome. Cap at 10.</div>`
+      : '';
+    const naHTML = sec.naLabel
+      ? `<label class="na-row"><input type="checkbox" id="na-${sec.id}" onchange="handleNA('${sec.id}')"> ${sec.naLabel}</label>`
+      : '';
+
+    const anchorsHTML = sec.anchors.map(a =>
+      `<div class="anchor-row">
+        <div class="anchor-band ${a.band}">
+          <div class="anchor-nums">${a.nums}</div>
+          <div class="anchor-label">${a.label}</div>
+        </div>
+        <div class="anchor-desc">${a.desc}</div>
+      </div>`
+    ).join('');
+
+    div.innerHTML = `
+      <div class="section-header" onclick="toggleSection('${sec.id}')" role="button" aria-expanded="false" aria-controls="body-${sec.id}">
+        <div class="section-title-group">
+          <span class="section-emoji" aria-hidden="true">${sec.emoji}</span>
+          <span class="section-name">${sec.label}</span>
+          ${tagsHTML}
+        </div>
+        <div class="section-right">
+          <span class="section-badge" id="badge-${sec.id}">—</span>
+          <svg class="chevron" id="chev-${sec.id}" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="section-body" id="body-${sec.id}">
+        ${naHTML}
+        ${bumpHTML}
+        ${hardHTML}
+        <div class="anchor-table">${anchorsHTML}</div>
+        <div class="slider-wrap">
+          <div class="slider-row">
+            <input type="range" min="1" max="10" value="5" step="1" id="slider-${sec.id}" oninput="updateScore('${sec.id}')" aria-label="${sec.label} score" />
+            <span class="slider-val" id="val-${sec.id}">5</span>
+          </div>
+          <div class="scale-hint">
+            <span>1–2 critical</span><span>3–4 poor</span><span>5–6 needs work</span><span>7–8 good</span><span>9–10 excellent</span>
+          </div>
+        </div>
+        <div class="notes-label">Coaching note</div>
+        <textarea id="notes-${sec.id}" placeholder="What specifically happened? What should the rep do differently?"></textarea>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function toggleSection(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const header = body.previousElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+  header.setAttribute('aria-expanded', String(!isOpen));
+}
+
+function handleNA(id) {
+  const cb = document.getElementById('na-' + id);
+  const slider = document.getElementById('slider-' + id);
+  const sliderRow = slider.closest('.slider-wrap');
+  if (cb.checked) {
+    slider.value = 10;
+    sliderRow.style.opacity = '0.3';
+    sliderRow.style.pointerEvents = 'none';
+  } else {
+    sliderRow.style.opacity = '';
+    sliderRow.style.pointerEvents = '';
+  }
+  updateScore(id);
+}
+
+function updateScore(id) {
+  const v = parseInt(document.getElementById('slider-' + id).value);
+  const badge = document.getElementById('badge-' + id);
+  const valEl = document.getElementById('val-' + id);
+  badge.textContent = v;
+  badge.style.color = scoreColor(v);
+  valEl.textContent = v;
+  valEl.style.color = scoreColor(v);
+  recalc();
+}
+
+function recalc() {
+  const noshow = document.getElementById('noshow-cb').checked;
+  const overall = document.getElementById('overall-score');
+  const status = document.getElementById('summary-status');
+  const pills = document.getElementById('mini-pills');
+
+  if (noshow) {
+    overall.textContent = 'N/A';
+    overall.style.color = 'var(--text3)';
+    status.textContent = 'No show';
+    pills.innerHTML = '';
+    return;
+  }
+
+  let total = 0;
+  let pillsHTML = '';
+  SECTIONS.forEach((sec, i) => {
+    const v = parseInt(document.getElementById('slider-' + sec.id).value);
+    total += v;
+    pillsHTML += `<span class="mini-pill" style="color:${scoreColor(v)}">${SHORT_LABELS[i]} ${v}</span>`;
+  });
+
+  const avg = (total / SECTIONS.length).toFixed(1);
+  const fAvg = parseFloat(avg);
+  overall.textContent = avg;
+  overall.style.color = scoreColor(fAvg);
+
+  const band = fAvg >= 9 ? 'Excellent' : fAvg >= 7 ? 'Good' : fAvg >= 5 ? 'Needs improvement' : fAvg >= 3 ? 'Poor' : 'Critical';
+  status.textContent = band + ' · ' + avg + ' / 10';
+  pills.innerHTML = pillsHTML;
+}
+
+document.getElementById('noshow-cb').addEventListener('change', function() {
+  document.getElementById('noshow-banner').style.display = this.checked ? 'block' : 'none';
+  document.getElementById('sections-wrap').style.opacity = this.checked ? '0.35' : '';
+  document.getElementById('sections-wrap').style.pointerEvents = this.checked ? 'none' : '';
+  recalc();
+});
+
+document.getElementById('commit-cb').addEventListener('change', function() {
+  SECTIONS.forEach(sec => {
+    if (sec.bump) {
+      const el = document.getElementById('bump-' + sec.id);
+      if (el) el.style.display = this.checked ? 'flex' : 'none';
+    }
+  });
+});
+
+function generate() {
+  const noshow = document.getElementById('noshow-cb').checked;
+  const bump = document.getElementById('commit-cb').checked;
+  const rep = document.getElementById('rep').value.trim() || '[Rep]';
+  const practice = document.getElementById('practice').value.trim() || '[Practice]';
+  const date = document.getElementById('calldate').value.trim() || '[Date]';
+  const type = document.getElementById('calltype').value.trim();
+  const pivotal = document.getElementById('pivotal').value.trim() || 'None noted.';
+  const competition = document.getElementById('competition').value.trim() || 'None.';
+  const strengths = document.getElementById('strengths').value.trim() || '• (not filled in)';
+  const improve = document.getElementById('improve').value.trim() || '• (not filled in)';
+  const nextsteps = document.getElementById('nextsteps').value.trim() || '• (not filled in)';
+  const risks = document.getElementById('risks').value.trim() || 'None.';
+
+  const header = `*${rep} | ${practice} | ${date}${type ? ' | ' + type : ''}*`;
+
+  if (noshow) {
+    showOutput(`${header}\nNo Show — Score: N/A\n\n📋 *Next Steps*\n${nextsteps}`);
+    return;
+  }
+
+  let scores = [];
+  let sectionLines = '';
+  SECTIONS.forEach((sec, i) => {
+    const v = parseInt(document.getElementById('slider-' + sec.id).value);
+    scores.push(v);
+    const note = document.getElementById('notes-' + sec.id).value.trim();
+    sectionLines += `\n${sec.emoji} *${SLACK_LABELS[i]}:* ${v}/10${note ? ' — ' + note : ''}`;
+  });
+
+  const avg = (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1);
+  const fAvg = parseFloat(avg);
+  const dot = fAvg >= 7 ? '🟢' : fAvg >= 5 ? '🟡' : '🔴';
+  const scoreLine = `📊 *${avg}/10* ${dot} · ${SLACK_LABELS.map((l,i) => l + ' ' + scores[i]).join(' · ')}`;
+  const bumpLine = bump ? '\n⚡ _Commitment bump applied — ROI, Pricing, Objections, Close adjusted_' : '';
+
+  const out =
+`${header}
+${scoreLine}${bumpLine}
+
+⚡ *Pivotal Moment*
+${pivotal}
+
+*Section Scores*${sectionLines}
+
+✅ *Strengths*
+${strengths}
+
+📈 *Improve*
+${improve}
+
+🥊 *Competition:* ${competition}
+⚠️ *Risks:* ${risks}
+
+📋 *Next Steps*
+${nextsteps}`;
+
+  showOutput(out);
+}
+
+function showOutput(txt) {
+  const wrap = document.getElementById('output-wrap');
+  document.getElementById('output-box').textContent = txt;
+  wrap.style.display = 'block';
+  wrap.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function copyOutput() {
+  generate();
+  const txt = document.getElementById('output-box').textContent;
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(() => {
+    const flash = document.getElementById('copy-flash');
+    flash.classList.add('show');
+    setTimeout(() => flash.classList.remove('show'), 2000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+}
+
+function clearAll() {
+  if (!confirm('Clear all fields and scores?')) return;
+  document.querySelectorAll('input[type=text], textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=checkbox]').forEach(el => {
+    el.checked = false;
+    el.dispatchEvent(new Event('change'));
+  });
+  SECTIONS.forEach(sec => {
+    const s = document.getElementById('slider-' + sec.id);
+    if (s) { s.value = 5; updateScore(sec.id); }
+    const naEl = document.getElementById('na-' + sec.id);
+    if (naEl) {
+      const sliderWrap = document.getElementById('slider-' + sec.id).closest('.slider-wrap');
+      sliderWrap.style.opacity = '';
+      sliderWrap.style.pointerEvents = '';
+    }
+    const badge = document.getElementById('badge-' + sec.id);
+    if (badge) { badge.textContent = '—'; badge.style.color = 'var(--text3)'; }
+    const val = document.getElementById('val-' + sec.id);
+    if (val) { val.textContent = '5'; val.style.color = 'var(--text3)'; }
+  });
+  document.getElementById('overall-score').textContent = '—';
+  document.getElementById('overall-score').style.color = 'var(--text3)';
+  document.getElementById('summary-status').textContent = 'Score each section below';
+  document.getElementById('mini-pills').innerHTML = '';
+  document.getElementById('output-wrap').style.display = 'none';
+}
+
+// Scroll to top button
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('scroll-top');
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+
+buildSections();
+</script>
+</body>
+</html>
